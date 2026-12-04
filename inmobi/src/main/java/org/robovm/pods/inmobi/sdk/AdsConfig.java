@@ -103,6 +103,10 @@ import org.robovm.apple.coreanimation.*;
     public native boolean isEnableOrientationReentryGuard();
     @Property(selector = "setEnableOrientationReentryGuard:")
     public native void setEnableOrientationReentryGuard(boolean v);
+    @Property(selector = "inpact")
+    public native InPactConfig getInpact();
+    @Property(selector = "setInpact:")
+    public native void setInpact(InPactConfig v);
     @Property(selector = "timeouts")
     public native TimeoutsConfig getTimeouts();
     @Property(selector = "setTimeouts:")

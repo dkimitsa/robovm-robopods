@@ -25,6 +25,7 @@ enums:
     ConfigMuteIconPosition: { }
     VideoEventObjC: {}
     IMAnonymisationSignalKey: {}
+    InMobiContentClassificationErrorCode: {}
 typed_enums:
 
 classes:
@@ -294,6 +295,37 @@ classes:
                 name: framesForBounds
             '+offScreenBrowserFrameForFrame:bounds:landscape:':
                 name: offScreenBrowserFrameForFrame
+    IMBrowserBottomBar:
+        methods:
+            '-updateNavigationWithCanGoBack:canGoForward:':
+                name: updateNavigation
+                # -- methods available in super, don't config if super is configured --
+            '-initWithFrame:':
+                name: init
+    IMBrowserTopBar:
+        methods:
+            '-initWithCloseDelaySecs:showsProgressBar:':
+                name: init
+            '-setProgress:animated:':
+                name: setProgress
+    IMEmbeddedBrowserAdParams:
+        methods:
+            '-initWithCloseButtonDelay:shareEnabled:':
+                name: init
+    InMobiContent:
+        methods:
+            '-initWithContent:':
+                name: init
+    InMobiContentAnalysisResult: {}
+    InMobiContentClassifier:
+        methods:
+            '-initWithDelegate:':
+                name: init
+            '-classifyWithContent:':
+                name: classify
+    InMobiIabCategory: {}
+    InPactConfig: {}
+    MachineLearningConfig: {}
 protocols:
     IMBannerDelegate:
         methods:
@@ -372,6 +404,14 @@ protocols:
       methods:
         '-notifyPingSentCompletionWithPing:status:message:':
           name: notifyPingSentCompletion
+    IMBrowserBottomBarDelegate: {}
+    IMBrowserTopBarDelegate: {}
+    InMobiContentClassifierDelegate:
+        methods:
+            '-onClassificationSuccess:result:':
+                name: onClassificationSuccess
+            '-onClassificationFailure:error:':
+                name: onClassificationFailure
 functions:
     # Make sure we don't miss any functions if new ones are introduced in a later version
     (.*):

@@ -4,6 +4,7 @@ Cloud Storage is built for app developers who need to store and serve user-gener
 ### Available RoboPods
 | RoboPods Version | Firebase Storage |
 |------------------|------------------|
+| 13.3.0.0         | 13.3.0           |
 | 13.2.0.0         | 13.2.0           |
 | 13.1.1.0         | 13.1.1           |
 | 13.1.0.0         | 13.1.0           |

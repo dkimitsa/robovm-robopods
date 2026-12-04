@@ -61,6 +61,8 @@ import org.robovm.apple.uikit.*;
     public static native void getInAppMessagesFromServer(String subscriptionId);
     @Method(selector = "onApplicationDidBecomeActive")
     public static native void onApplicationDidBecomeActive();
+    @Method(selector = "onPrivacyConsentGiven")
+    public static native void onPrivacyConsentGiven();
     @Method(selector = "migrate")
     public static native void migrate();
     @Method(selector = "addTrigger:withValue:")

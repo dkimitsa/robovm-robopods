@@ -83,6 +83,22 @@ import org.robovm.apple.coreanimation.*;
     public native boolean isCustomExpandAnimationEnabled();
     @Property(selector = "setCustomExpandAnimationEnabled:")
     public native void setCustomExpandAnimationEnabled(boolean v);
+    @Property(selector = "revampEnabled")
+    public native boolean isRevampEnabled();
+    @Property(selector = "setRevampEnabled:")
+    public native void setRevampEnabled(boolean v);
+    @Property(selector = "progressBarEnabled")
+    public native boolean isProgressBarEnabled();
+    @Property(selector = "setProgressBarEnabled:")
+    public native void setProgressBarEnabled(boolean v);
+    @Property(selector = "shareEnabled")
+    public native boolean isShareEnabled();
+    @Property(selector = "setShareEnabled:")
+    public native void setShareEnabled(boolean v);
+    @Property(selector = "maxCloseButtonDelay")
+    public native double getMaxCloseButtonDelay();
+    @Property(selector = "setMaxCloseButtonDelay:")
+    public native void setMaxCloseButtonDelay(double v);
     /*</properties>*/
     /*<members>*//*</members>*/
     /*<methods>*/

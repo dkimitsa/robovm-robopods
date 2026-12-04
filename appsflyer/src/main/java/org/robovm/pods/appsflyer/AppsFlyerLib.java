@@ -197,6 +197,10 @@ import org.robovm.apple.coreanimation.*;
     public native void unregisterSessionReadyListener();
     @Method(selector = "isSessionReady")
     public native boolean isSessionReady();
+    @Method(selector = "registerAdapterListener:")
+    public native AppsFlyerAdapterReporter registerAdapterListener(AppsFlyerAdapterListener listener);
+    @Method(selector = "unregisterAdapterListener:")
+    public native void unregisterAdapterListener(AppsFlyerAdapterListener listener);
     @Method(selector = "logEvent:withValues:")
     public native void logEvent(String eventName, NSDictionary<?, ?> values);
     @Method(selector = "logEventWithEventName:eventValues:completionHandler:")
@@ -237,6 +241,10 @@ import org.robovm.apple.coreanimation.*;
     public native void remoteDebuggingCallV2(String dataAsString);
     @Method(selector = "performOnAppAttributionWithURL:")
     public native void performOnAppAttribution(NSURL URL);
+    @Method(selector = "disableAutomaticDeferredDeepLink")
+    public native void disableAutomaticDeferredDeepLink();
+    @Method(selector = "performDeferredDeepLinking")
+    public native void performDeferredDeepLinking();
     @Method(selector = "setHost:hostName:")
     public native void setHost(String hostPrefixName, String hostName);
     @Method(selector = "setSharingFilterForPartners:")

@@ -2,7 +2,7 @@
 //  AppsFlyerLib.h
 //  AppsFlyerLib
 //
-//  AppsFlyer iOS SDK 6.12.2 (999)
+//  AppsFlyer iOS SDK 7.0.4 (999)
 //  Copyright (c) 2012-2023 AppsFlyer Ltd. All rights reserved.
 //
 
@@ -161,6 +161,38 @@ NS_SWIFT_NAME(AppsFlyerDeepLinkDelegate)
 @optional
 - (void)didResolveDeepLink:(AppsFlyerDeepLinkResult *_Nonnull)result;
 
+@end
+
+/**
+ Multi-listener channel for host bridges (Adobe, Segment, etc.) to receive
+ conversion and deeplink results without occupying `delegate` or `deepLinkDelegate`.
+ Register via `registerAdapterListener:`. There is no late-registration replay.
+ Callbacks are delivered on the main queue, after the legacy `delegate` / `deepLinkDelegate`.
+ */
+NS_SWIFT_NAME(AdapterListener)
+@protocol AppsFlyerAdapterListener <NSObject>
+- (void)onConversionDataReady:(NSDictionary<NSString *, id> * _Nonnull)data
+    NS_SWIFT_NAME(onConversionDataReady(data:));
+- (void)onConversionDataFailed:(NSError * _Nonnull)error
+    NS_SWIFT_NAME(onConversionDataFailed(error:));
+- (void)onDeepLinkResolved:(AppsFlyerDeepLinkResult * _Nonnull)result
+    NS_SWIFT_NAME(onDeepLinkResolved(result:));
+@end
+
+/**
+ Thin write surface returned from `registerAdapterListener:`.
+ Invalidated on unregister, re-register of the same listener, and `stop:YES`,
+ and inert once its listener or the owning `AppsFlyerLib` is deallocated.
+ */
+NS_SWIFT_NAME(AdapterReporter)
+@protocol AppsFlyerAdapterReporter <NSObject>
+- (void)reportEventWithName:(NSString * _Nonnull)name
+                     values:(NSDictionary<NSString *, id> * _Nullable)values
+    NS_SWIFT_NAME(reportEvent(name:values:));
+- (void)reportPluginInfoWithPlugin:(AFSDKPlugin)plugin
+                           version:(NSString * _Nonnull)version
+                  additionalParams:(NSDictionary<NSString *, NSString *> * _Nullable)additionalParams
+    NS_SWIFT_NAME(reportPluginInfo(plugin:version:additionalParams:));
 @end
 
 /**
@@ -516,6 +548,24 @@ typedef void (^AppsFlyerSessionReadyListener)(void);
 - (BOOL)isSessionReady
     NS_SWIFT_NAME(isSessionReady());
 
+#pragma mark - Adapter listeners
+
+/**
+ Registers a bridge adapter for conversion and deeplink callbacks.
+ Returns a reporter for `reportEvent` / `reportPluginInfo` only, or `nil` while `isStopped` is `YES`.
+ The SDK holds `listener` weakly: keep a strong reference for as long as it stays registered.
+ `stop:YES` unregisters every adapter and `stop:NO` doesn't restore them: register again after `stop:NO`.
+ There is no late-registration replay for GCD or UDL.
+ */
+- (id<AppsFlyerAdapterReporter> _Nullable)registerAdapterListener:(id<AppsFlyerAdapterListener> _Nonnull)listener
+    NS_SWIFT_NAME(registerAdapterListener(_:));
+
+/**
+ Unregisters a previously registered adapter and invalidates its reporter.
+ */
+- (void)unregisterAdapterListener:(id<AppsFlyerAdapterListener> _Nonnull)listener
+    NS_SWIFT_NAME(unregisterAdapterListener(_:));
+
 /**
  Use this method to log an events with multiple values. See AppsFlyer's documentation for details.
  
@@ -703,6 +753,23 @@ NS_SWIFT_NAME(validateAndLogInAppPurchase(purchaseDetails:purchaseAdditionalDeta
  @param URL The URL to resolve.
  */
 - (void)performOnAppAttributionWithURL:(NSURL * _Nullable)URL;
+
+/**
+ Turns off the automatic deferred deep link request for the current launch.
+ Call it before `initWithDevKey:appleAppId:` on every launch, then call `performDeferredDeepLinking`
+ when the app is ready (for example, after its consent screen). Direct deep links are not affected.
+ The setting is kept in memory only.
+ */
+- (void)disableAutomaticDeferredDeepLink;
+
+/**
+ Sends the deferred deep link request after `disableAutomaticDeferredDeepLink`.
+ The result is delivered to `AppsFlyerDeepLinkDelegate.didResolveDeepLink:` as in the automatic flow.
+ The call does nothing and logs a warning if `disableAutomaticDeferredDeepLink` was not called,
+ the SDK is not initialized, no deep link delegate or adapter listener is set, a direct deep link was processed,
+ the request was already sent in this process, or this is not the first launch.
+ */
+- (void)performDeferredDeepLinking;
 
 /**
  @brief This property accepts a string value representing the host name for all endpoints.

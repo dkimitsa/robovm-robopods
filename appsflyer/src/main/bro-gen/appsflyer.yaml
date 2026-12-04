@@ -127,6 +127,13 @@ classes:
             '+logInvite:eventParameters:':
                 name: logInvite
 protocols:
+    AppsFlyerAdapterListener: {}
+    AppsFlyerAdapterReporter:
+        methods:
+            '-reportEventWithName:values:':
+                name: reportEvent
+            '-reportPluginInfoWithPlugin:version:additionalParams:':
+                name: reportPluginInfo
     AppsFlyerDeepLinkDelegate: { }
     AppsFlyerLibDelegate: { }
 

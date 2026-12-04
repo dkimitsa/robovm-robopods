@@ -4,6 +4,7 @@ The Firebase installations service (FIS) provides a Firebase installation ID (FI
 ### Available RoboPods
 | RoboPods Version | Firebase Installations |
 |------------------|------------------------|
+| 13.3.0.0         | 13.3.0                 |
 | 13.2.0.0         | 13.2.0                 |
 | 13.1.1.0         | 13.1.1                 |
 | 13.1.0.0         | 13.1.0                 |

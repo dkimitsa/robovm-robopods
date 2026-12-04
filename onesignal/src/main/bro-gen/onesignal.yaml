@@ -380,6 +380,8 @@ classes:
                 name: processReceivedRemoteNotification
             '+processWillPresentNotificationWithPayload:completion:':
                 name: processWillPresentNotification
+            '+openBringsAppForward:actionID:':
+                name: openBringsAppForward
     OSObservable:
         methods:
             '-initWithChangeSelector:':
@@ -548,6 +550,11 @@ classes:
                 name: hydrate
     OSUserJwtInvalidatedEvent: {}
     OSUserRequestAuthorization: {}
+    OSSessionService: {}
+    OSSessionStartGate:
+        methods:
+            '-beginSessionStartWithDeduplicate:':
+                name: beginSessionStart
 protocols:
     OSNotificationDisplayTypeDelegate:
         skip_adapter: true # only one method there

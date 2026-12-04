@@ -11,6 +11,7 @@ artifactSource:
   - download OneSignalInAppMessages.xcframework.zip
   - download OneSignalOutcomes.xcframework.zip
   - download OneSignalUser.xcframework.zip
+  - download OneSignalLiveActivities.xcframework.zip
   - unzip all to ~/Downloads/OneSignal/
   - location to for verification ~/Downloads/OneSignal/OneSignalFramework.xcframework/
 downloadLocation: ./.robopods-wip/OneSignal

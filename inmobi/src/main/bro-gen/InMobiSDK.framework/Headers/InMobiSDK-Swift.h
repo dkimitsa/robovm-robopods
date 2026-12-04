@@ -372,6 +372,7 @@ SWIFT_CLASS("_TtC9InMobiSDK12IMConfigBase")
 @class ContextualDataConfig;
 @class ImaiConfig;
 @class ViewabilityConfig;
+@class InPactConfig;
 @class TimeoutsConfig;
 @class VastVideoConfig;
 @class AssetCacheConfig;
@@ -405,6 +406,8 @@ SWIFT_CLASS("_TtC9InMobiSDK9AdsConfig")
 @property (nonatomic) BOOL watermarkEnabled;
 @property (nonatomic) BOOL showIntWithoutVC;
 @property (nonatomic) BOOL enableOrientationReentryGuard;
+/// InPact remote configuration parameters.
+@property (nonatomic, strong) InPactConfig * _Nonnull inpact;
 @property (nonatomic, strong) TimeoutsConfig * _Nonnull timeouts;
 @property (nonatomic, strong) VastVideoConfig * _Nonnull vastVideo;
 @property (nonatomic, strong) AssetCacheConfig * _Nonnull assetCache;
@@ -520,6 +523,7 @@ typedef SWIFT_ENUM(NSInteger, ConfigMuteIconPosition, open) {
 @class TelemetryConfig;
 @class SignalConfig;
 @class CrashConfig;
+@class MachineLearningConfig;
 
 SWIFT_CLASS("_TtC9InMobiSDK14ConfigProvider")
 @interface ConfigProvider : NSObject
@@ -533,6 +537,8 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) SignalConfig
 + (SignalConfig * _Nonnull)signalConfig SWIFT_WARN_UNUSED_RESULT;
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) CrashConfig * _Nonnull crashConfig;)
 + (CrashConfig * _Nonnull)crashConfig SWIFT_WARN_UNUSED_RESULT;
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) MachineLearningConfig * _Nonnull machineLearningConfig;)
++ (MachineLearningConfig * _Nonnull)machineLearningConfig SWIFT_WARN_UNUSED_RESULT;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
 
@@ -601,6 +607,20 @@ SWIFT_CLASS("_TtC9InMobiSDK19CustomBrowserConfig")
 /// Custom-expand split transitions animate when true (default). When false, the ad/browser
 /// frames are assigned directly to their end state with no CADisplayLink animation.
 @property (nonatomic) BOOL customExpandAnimationEnabled;
+/// Kill-switch for the redesigned embedded browser toolbar (top bar + bottom bar).
+/// Remote config JSON key is <code>revampEnabled</code> (see <code>CodingKeys</code>), not <code>newToolbarEnabled</code>, matching
+/// Android and the tech doc. Set <code>"revampEnabled": false</code> to revert to the legacy Done/share toolbar.
+@property (nonatomic) BOOL revampEnabled;
+/// Controls whether the loading progress bar is shown in the new toolbar.
+/// When false, the progress bar is hidden regardless of page load state.
+@property (nonatomic) BOOL progressBarEnabled;
+/// Kill-switch for the share button in the new toolbar. When false, share stays disabled
+/// regardless of the ad-response <code>shareEnabled</code> value.
+@property (nonatomic) BOOL shareEnabled;
+/// Upper bound (ms) applied to the ad-response <code>closeButtonDelay</code>. The close button is the only
+/// exit in the new toolbar, so a creative must not be able to hide it for longer than this.
+/// 0 disables the delay entirely: the close button is shown immediately.
+@property (nonatomic) NSTimeInterval maxCloseButtonDelay;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
 
@@ -617,6 +637,7 @@ SWIFT_CLASS("_TtC9InMobiSDK27CustomBrowserInternalConfig")
 SWIFT_CLASS("_TtC9InMobiSDK14DatabaseConfig")
 @interface DatabaseConfig : NSObject
 @property (nonatomic) NSInteger dbWALFrameSize;
+@property (nonatomic) BOOL closeConOnTerminate;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
 
@@ -626,6 +647,7 @@ SWIFT_CLASS("_TtC9InMobiSDK15DimensionConfig")
 @property (nonatomic, copy) NSArray<NSNumber *> * _Nonnull dimensions;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
+
 
 
 SWIFT_CLASS("_TtC9InMobiSDK14ErrorLogConfig")
@@ -641,6 +663,7 @@ SWIFT_CLASS("_TtC9InMobiSDK17ExperimentsConfig")
 @property (nonatomic) BOOL networkRevamp;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
+
 
 
 SWIFT_CLASS("_TtC9InMobiSDK13GestureConfig")
@@ -668,10 +691,10 @@ SWIFT_CLASS("_TtC9InMobiSDK18HybridNativePlayer")
 
 
 
+
 @interface HybridNativePlayer (SWIFT_EXTENSION(InMobiSDK))
 - (void)fireVideoPositionChangeEvent;
 @end
-
 
 
 
@@ -768,6 +791,7 @@ typedef SWIFT_ENUM(NSInteger, IMAnonymisationSignalKey, open) {
   IMAnonymisationSignalKeyUnifiedIdAge = 26,
   IMAnonymisationSignalKeyClientIp6 = 27,
   IMAnonymisationSignalKeyUbiquityTokenHash = 28,
+  IMAnonymisationSignalKeyClassifierContext = 29,
 };
 
 @class NSMutableDictionary;
@@ -1134,6 +1158,77 @@ SWIFT_CLASS("_TtC9InMobiSDK22IMBannerPreloadManager")
 @end
 
 
+@protocol IMBrowserBottomBarDelegate;
+@class UITraitCollection;
+
+/// Bottom chrome for the embedded browser: back, forward, refresh, and share buttons.
+/// Call <code>updateNavigation(canGoBack:canGoForward:)</code> from WKNavigationDelegate hooks and
+/// <code>setShareEnabled(_:)</code> whenever share availability changes (decided by the browser).
+SWIFT_CLASS("_TtC9InMobiSDK18IMBrowserBottomBar")
+@interface IMBrowserBottomBar : UIView
+@property (nonatomic, weak) id <IMBrowserBottomBarDelegate> _Nullable delegate;
+/// The share button, for anchoring the iPad share popover to it.
+@property (nonatomic, readonly, strong) UIView * _Nonnull shareAnchorView;
+- (nonnull instancetype)initWithFrame:(CGRect)frame OBJC_DESIGNATED_INITIALIZER;
+- (nullable instancetype)initWithCoder:(NSCoder * _Nonnull)coder SWIFT_UNAVAILABLE;
+- (void)traitCollectionDidChange:(UITraitCollection * _Nullable)previousTraitCollection;
+/// Update the enabled state of back and forward buttons to match current webView navigation state.
+- (void)updateNavigationWithCanGoBack:(BOOL)canGoBack canGoForward:(BOOL)canGoForward;
+/// Sets whether the share button is tappable. It stays visible either way (layout is unchanged).
+/// The bar holds no share policy: the browser decides (kill switches, successful load, shareable URL).
+- (void)setShareEnabled:(BOOL)enabled;
+@end
+
+
+SWIFT_PROTOCOL("_TtP9InMobiSDK26IMBrowserBottomBarDelegate_")
+@protocol IMBrowserBottomBarDelegate
+- (void)browserBottomBarDidTapBack:(IMBrowserBottomBar * _Nonnull)bar;
+- (void)browserBottomBarDidTapForward:(IMBrowserBottomBar * _Nonnull)bar;
+- (void)browserBottomBarDidTapRefresh:(IMBrowserBottomBar * _Nonnull)bar;
+- (void)browserBottomBarDidTapShare:(IMBrowserBottomBar * _Nonnull)bar;
+@end
+
+@protocol IMBrowserTopBarDelegate;
+
+/// Top chrome for the embedded browser: domain label, close (X) button, and loading progress bar.
+/// Call <code>updateURL(_:)</code> from WKNavigationDelegate hooks and <code>setProgress(_:animated:)</code> from KVO.
+SWIFT_CLASS("_TtC9InMobiSDK15IMBrowserTopBar")
+@interface IMBrowserTopBar : UIView
+@property (nonatomic, weak) id <IMBrowserTopBarDelegate> _Nullable delegate;
+/// Whether this bar shows a progress bar. Fixed at init from <code>progressBarEnabled</code>.
+/// When false, the bar has no progress view and <code>setProgress</code> does nothing, so callers
+/// should not observe loading progress for it.
+@property (nonatomic, readonly) BOOL showsProgressBar;
+/// \param closeDelaySecs Seconds the close button stays hidden once <code>startCloseButtonDelay()</code> is called.
+/// Pass 0 to show immediately. The countdown does not start at init, so a bar built before it is on screen
+/// (overlay pre-load, collapsed custom-expand) does not burn the delay unseen.
+///
+/// \param showsProgressBar Whether to build the progress bar. The browser passes its own
+/// init-time snapshot of <code>progressBarEnabled</code>, so it and its KVO observer always agree.
+///
+- (nonnull instancetype)initWithCloseDelaySecs:(NSTimeInterval)closeDelaySecs showsProgressBar:(BOOL)showsProgressBar OBJC_DESIGNATED_INITIALIZER;
+- (nullable instancetype)initWithCoder:(NSCoder * _Nonnull)coder SWIFT_UNAVAILABLE;
+- (void)traitCollectionDidChange:(UITraitCollection * _Nullable)previousTraitCollection;
+/// Update the domain label to show the host of <code>urlString</code>.
+/// No-ops when there is no host (unparseable input, <code>about:blank</code>, inline HTML), keeping the last domain.
+- (void)updateURL:(NSString * _Nonnull)urlString;
+/// Forward progress to the progress view. Hides the bar when progress reaches 1.0.
+/// No-op when <code>progressBarEnabled</code> was false in config at init.
+/// Only animates when progress increases; backwards movement (e.g. a redirect resetting
+/// estimatedProgress) snaps directly so the bar never visually reverses.
+- (void)setProgress:(float)progress animated:(BOOL)animated;
+/// Start the close-button countdown. Call once the bar is actually visible to the user.
+/// Idempotent: no-op when there is no delay, the countdown is already running, or it has finished.
+- (void)startCloseButtonDelay;
+- (nonnull instancetype)initWithFrame:(CGRect)frame SWIFT_UNAVAILABLE;
+@end
+
+
+SWIFT_PROTOCOL("_TtP9InMobiSDK23IMBrowserTopBarDelegate_")
+@protocol IMBrowserTopBarDelegate
+- (void)browserTopBarDidTapClose:(IMBrowserTopBar * _Nonnull)topBar;
+@end
+
 
 /// https://inmobi.atlassian.net/browse/DI-17445
 SWIFT_CLASS("_TtC9InMobiSDK18IMCTServiceManager")
@@ -1243,6 +1338,22 @@ SWIFT_CLASS("_TtC9InMobiSDK10IMDepthPPS")
 @property (nonatomic) BOOL enabled;
 @property (nonatomic) BOOL sessionEnabled;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
+@class NSNumber;
+
+/// Ad-response <code>landingPageParams</code> values for the embedded browser’s new toolbar (DI-19421).
+/// A class (not the <code>IMAdsLandingPageModel</code> struct) so the Obj-C render view and browser can hold it.
+/// Each value is nil when absent from the ad response.
+SWIFT_CLASS("_TtC9InMobiSDK25IMEmbeddedBrowserAdParams")
+@interface IMEmbeddedBrowserAdParams : NSObject
+/// Close-button delay in milliseconds.
+@property (nonatomic, readonly, strong) NSNumber * _Nullable closeButtonDelay;
+/// Share opt-out (bool). The remote-config <code>customBrowser.shareEnabled</code> kill switch still wins.
+@property (nonatomic, readonly, strong) NSNumber * _Nullable shareEnabled;
+- (nonnull instancetype)initWithCloseButtonDelay:(NSNumber * _Nullable)closeButtonDelay shareEnabled:(NSNumber * _Nullable)shareEnabled OBJC_DESIGNATED_INITIALIZER;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
 
 @protocol IMExposureTrackerDelegate;
@@ -1626,7 +1737,6 @@ SWIFT_PROTOCOL("_TtP9InMobiSDK9IMLogging_")
 - (void)saveAndSync;
 @end
 
-@class UITraitCollection;
 
 /// Use this class to move ad view around the screen. Add the <code>adView</code> as a subview to the instance of this class
 /// Swift code snippet
@@ -2164,6 +2274,34 @@ SWIFT_CLASS("_TtC9InMobiSDK5IMSdk")
 
 
 @interface IMSdk (SWIFT_EXTENSION(InMobiSDK))
+/// Enable or disable the AVAudioSession management by SDK
+/// Indicates whether the application wants to manage audio session. If set as NO, the InMobi SDK will stop managing AVAudioSession during the HTML video playback lifecycle. If set as YES,
+/// the InMobi SDK will manage AVAudioSession. That might set AVAudioSession’s category to AVAudioSessionCategoryAmbient and categoryOption to AVAudioSessionCategoryOptionMixWithOthers,
+/// when HTML video is rendering. This setting will not stop the app audio from playing in an app. It will mix with ad audio and if any sound playing in another app, it will stop that sound and play the ads’
+/// sound and once the ad is dismissed it notifies another app.
+/// \param value Boolean depicting enable or disable the AVAudioSession management by SDK
+///
++ (void)shouldAutoManageAVAudioSession:(BOOL)value;
+/// Use this to set the global state of the SDK to mute.
+/// \param shouldMute Boolean depicting the mute state of the SDK
+///
++ (void)setMute:(BOOL)shouldMute;
+/// Set Unified Id procured from vendors directly.
+/// The ids are to be submitted in the following format.
+/// key would be the vendor and value would be the identifier.
+/// \code
+/// {
+/// "id5" :  "jkfid3ufolkb89hgvhb@$dj!@?#",
+/// "live Ramp":  "$fvjk@kjfsk%$nfkvd9008jkf"
+/// }
+///
+/// \endcode\param ids Represents the unified ids in dictionary format.
+///
++ (void)setPublisherProvidedUnifiedId:(NSDictionary<NSString *, id> * _Nonnull)ids;
+@end
+
+
+@interface IMSdk (SWIFT_EXTENSION(InMobiSDK))
 /// Pass or update custom signals to InMobi.
 /// <ul>
 ///   <li>
@@ -2219,34 +2357,6 @@ SWIFT_CLASS("_TtC9InMobiSDK5IMSdk")
 ///
 /// \endcode
 + (void)resetPublisherSignals;
-@end
-
-
-@interface IMSdk (SWIFT_EXTENSION(InMobiSDK))
-/// Enable or disable the AVAudioSession management by SDK
-/// Indicates whether the application wants to manage audio session. If set as NO, the InMobi SDK will stop managing AVAudioSession during the HTML video playback lifecycle. If set as YES,
-/// the InMobi SDK will manage AVAudioSession. That might set AVAudioSession’s category to AVAudioSessionCategoryAmbient and categoryOption to AVAudioSessionCategoryOptionMixWithOthers,
-/// when HTML video is rendering. This setting will not stop the app audio from playing in an app. It will mix with ad audio and if any sound playing in another app, it will stop that sound and play the ads’
-/// sound and once the ad is dismissed it notifies another app.
-/// \param value Boolean depicting enable or disable the AVAudioSession management by SDK
-///
-+ (void)shouldAutoManageAVAudioSession:(BOOL)value;
-/// Use this to set the global state of the SDK to mute.
-/// \param shouldMute Boolean depicting the mute state of the SDK
-///
-+ (void)setMute:(BOOL)shouldMute;
-/// Set Unified Id procured from vendors directly.
-/// The ids are to be submitted in the following format.
-/// key would be the vendor and value would be the identifier.
-/// \code
-/// {
-/// "id5" :  "jkfid3ufolkb89hgvhb@$dj!@?#",
-/// "live Ramp":  "$fvjk@kjfsk%$nfkvd9008jkf"
-/// }
-///
-/// \endcode\param ids Represents the unified ids in dictionary format.
-///
-+ (void)setPublisherProvidedUnifiedId:(NSDictionary<NSString *, id> * _Nonnull)ids;
 @end
 
 @class CLLocation;
@@ -2546,6 +2656,180 @@ SWIFT_CLASS("_TtC9InMobiSDK27ImpressionViewabilityConfig")
 @end
 
 
+/// Text to classify with <code>InMobiContentClassifier</code>. Immutable, so it is safe to pass between threads.
+/// Pass one string to classify it, or several to get one result across them, picked by vote
+/// (see <code>InMobiContentClassifier.classify(content:)</code>).
+SWIFT_CLASS("_TtC9InMobiSDK13InMobiContent")
+@interface InMobiContent : NSObject
+/// The strings to classify, in the order given.
+@property (nonatomic, readonly, copy) NSArray<NSString *> * _Nonnull content;
+/// Objective-C callers can pass nil or an array holding non-strings such as <code>NSNull</code>. Those
+/// entries are dropped, so no texts at all fails classification with <code>.invalidInput</code>
+/// instead of crashing.
+- (nonnull instancetype)initWithContent:(NSArray * _Nullable)content OBJC_DESIGNATED_INITIALIZER;
+/// Text count only, so logs never contain publisher text.
+@property (nonatomic, readonly, copy) NSString * _Nonnull description;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+@class InMobiIabCategory;
+
+/// Topic classification of an <code>InMobiContent</code>. Independent of the model that produced it.
+SWIFT_CLASS("_TtC9InMobiSDK27InMobiContentAnalysisResult")
+@interface InMobiContentAnalysisResult : NSObject
+/// The object passed to <code>classify(content:)</code>, unchanged. Texts beyond the limit are kept here
+/// even though they were not analysed.
+@property (nonatomic, readonly, strong) InMobiContent * _Nonnull content;
+/// Best IAB category found across the texts. Nil when no text matched a category.
+@property (nonatomic, readonly, strong) InMobiIabCategory * _Nullable iabCategory;
+/// Keywords related to the category, best first, at most the configured limit (3 by default).
+/// Empty when there are none or no category matched.
+@property (nonatomic, readonly, copy) NSArray<NSString *> * _Nonnull keywords;
+/// Category and keywords, without the content.
+@property (nonatomic, readonly, copy) NSString * _Nonnull description;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+/// Codes of the <code>NSError</code> passed to <code>onClassificationFailure(_:error:)</code>, in <code>InMobiContentClassifier.errorDomain</code>.
+/// The numbers match the Android SDK’s for the same error, so a value means the same on both
+/// platforms. Numbers Android uses for errors iOS never reports are left out, which is why there are
+/// gaps; 15 and up are iOS only.
+typedef SWIFT_ENUM(NSInteger, InMobiContentClassificationErrorCode, open) {
+/// The SDK is not initialized yet.
+  InMobiContentClassificationErrorCodeSdkNotInitialized = 1,
+/// On-device classification is turned off.
+  InMobiContentClassificationErrorCodeDisabled = 2,
+/// The content is nil or has no usable text: once emoji are removed, every text is empty, has no
+/// letters or digits, or contains characters other than English letters, digits, spaces and basic
+/// punctuation (for example accented letters or non-Latin scripts).
+  InMobiContentClassificationErrorCodeInvalidInput = 3,
+/// Another classification is running and the waiting queue is full. Try again later.
+  InMobiContentClassificationErrorCodeBusy = 4,
+/// The model is still downloading or loading. Try again later.
+  InMobiContentClassificationErrorCodeNotReady = 7,
+/// The model could not classify the text.
+  InMobiContentClassificationErrorCodeClassificationFailed = 9,
+/// The model ran but found no IAB category in any of the texts.
+  InMobiContentClassificationErrorCodeNoInterestFound = 11,
+/// An unexpected SDK error. Try again later.
+  InMobiContentClassificationErrorCodeInternalError = 13,
+/// The device OS is older than iOS 14, or than the minimum version the configured model requires.
+  InMobiContentClassificationErrorCodeUnsupportedOS = 15,
+/// InMobi does not run the model on this device model, for example an older iPhone. Do not retry.
+  InMobiContentClassificationErrorCodeUnsupportedDevice = 16,
+};
+
+@protocol InMobiContentClassifierDelegate;
+
+/// Classifies short text into an IAB topic category on the device. No text leaves the device.
+/// Creating a classifier starts downloading the model if it is not on the device yet. Check
+/// <code>isReady</code> before classifying; earlier calls fail with <code>.notReady</code>. The model is loaded into memory on the first
+/// classification and released when unused. All instances share one model and one request queue, so creating
+/// several is cheap and does not raise the limit: one classification runs at a time and a limited
+/// number, set by InMobi, may wait; beyond that <code>classify(content:)</code> fails with <code>.busy</code>.
+/// Keep a strong reference to the classifier until its callbacks arrive. A released instance gets
+/// no callbacks, and its waiting requests are cancelled.
+/// Callbacks are always delivered on the main thread. Never block the main thread waiting for one,
+/// for example with a semaphore: the callback can then never run and the app hangs.
+/// Swift code snippet:
+/// \code
+/// // Keep it in a property; a local variable is released before the callbacks arrive.
+/// self.classifier = InMobiContentClassifier(delegate: self)
+///
+/// if classifier.isReady {
+///     classifier.classify(content: InMobiContent(content: ["i want to buy motorcycles"]))
+/// }
+///
+/// func onClassificationSuccess(_ classifier: InMobiContentClassifier, result: InMobiContentAnalysisResult) {
+///     print(result.iabCategory?.name ?? "none", result.iabCategory?.id ?? "", result.keywords)
+/// }
+///
+/// func onClassificationFailure(_ classifier: InMobiContentClassifier, error: NSError) {
+///     print(error.code, error.localizedDescription)
+/// }
+///
+/// \endcodeObjective-C code snippet:
+/// \code
+/// self.classifier = [[InMobiContentClassifier alloc] initWithDelegate:self];
+///
+/// \endcode
+SWIFT_CLASS("_TtC9InMobiSDK23InMobiContentClassifier")
+@interface InMobiContentClassifier : NSObject
+/// Domain of the errors passed to <code>onClassificationFailure(_:error:)</code>.
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull errorDomain;)
++ (NSString * _Nonnull)errorDomain SWIFT_WARN_UNUSED_RESULT;
+/// Receives classification callbacks on the main thread.
+@property (nonatomic, weak) id <InMobiContentClassifierDelegate> _Nullable delegate;
+/// Creates a classifier with no delegate.
+- (nonnull instancetype)init;
+/// Creates a classifier that reports to <code>delegate</code>, and starts the model download if needed.
+- (nonnull instancetype)initWithDelegate:(id <InMobiContentClassifierDelegate> _Nullable)delegate OBJC_DESIGNATED_INITIALIZER;
+/// Forgets the categories and keywords collected from earlier classifications, so later ad
+/// requests no longer carry them. Call it, for example, when the user signs out. Applies to all
+/// classifiers; the model is not affected. Safe from any thread.
++ (void)resetContext;
+/// True when a model is saved on the device, so <code>classify(content:)</code> can run. A classification
+/// can still fail with <code>.notReady</code> if the saved model cannot be loaded into memory, for example
+/// under memory pressure. The model is shared by all classifiers. Always false below iOS 14, below
+/// the minimum iOS version the configured model requires, or on a device InMobi excludes.
+@property (nonatomic, readonly) BOOL isReady;
+/// Classifies <code>content</code> off the main thread. Calls <code>onClassificationSuccess(_:result:)</code>
+/// or <code>onClassificationFailure(_:error:)</code>.
+/// One text gets its own result. Several texts are classified one by one and one result is
+/// returned, picked by vote: the category found in the most texts wins; a tie goes to the higher
+/// average confidence, then to the category found latest in the list. Texts with no category, or
+/// below the configured minimum confidence, do not vote. The keywords come from the winning
+/// category’s most confident text. When none of the texts has a category the
+/// call fails with <code>.noInterestFound</code>. Only the first texts up to the configured limit (5 by default) are analysed; the rest
+/// are ignored. <code>InMobiContentAnalysisResult.content</code> is still the same object that was passed in.
+/// All of them count as one request against the shared queue limit.
+/// Only English text is classified: ASCII letters, digits, spaces and basic punctuation, with at
+/// least one letter or digit. Typographic quotes, dashes, ellipses and non-breaking spaces, as typed
+/// by the iOS keyboard, are treated as their ASCII forms, and emoji are removed. Texts with anything
+/// else, such as accented letters or non-Latin scripts, are skipped. When no text is left, or <code>content</code> is nil, the call fails with
+/// <code>.invalidInput</code>.
+- (void)classifyWithContent:(InMobiContent * _Nullable)content;
+@end
+
+
+
+/// Callbacks from <code>InMobiContentClassifier</code>. All methods are called on the main thread.
+/// Methods added to this protocol later must be <code>@objc optional</code>, so existing publisher
+/// conformances keep compiling.
+SWIFT_PROTOCOL("_TtP9InMobiSDK31InMobiContentClassifierDelegate_")
+@protocol InMobiContentClassifierDelegate
+/// A <code>classify(content:)</code> call succeeded. <code>result.content</code> is the object that was passed in.
+- (void)onClassificationSuccess:(InMobiContentClassifier * _Nonnull)classifier result:(InMobiContentAnalysisResult * _Nonnull)result;
+/// A <code>classify(content:)</code> call failed. <code>error</code> is in <code>InMobiContentClassifier.errorDomain</code>, and its
+/// code is an <code>InMobiContentClassificationErrorCode</code>.
+- (void)onClassificationFailure:(InMobiContentClassifier * _Nonnull)classifier error:(NSError * _Nonnull)error;
+@end
+
+
+/// An IAB content taxonomy category returned by <code>InMobiContentClassifier</code>.
+SWIFT_CLASS("_TtC9InMobiSDK17InMobiIabCategory")
+@interface InMobiIabCategory : NSObject
+/// IAB category name, for example “Automotive”.
+@property (nonatomic, readonly, copy) NSString * _Nonnull name;
+/// IAB category ID from the IAB content taxonomy.
+@property (nonatomic, readonly, copy) NSString * _Nonnull id;
+@property (nonatomic, readonly, copy) NSString * _Nonnull description;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+
+SWIFT_CLASS("_TtC9InMobiSDK12InPactConfig")
+@interface InPactConfig : NSObject
+@property (nonatomic) BOOL enableWaterfall;
+@property (nonatomic) int64_t rolloutTimestamp;
+@property (nonatomic) BOOL enableBidding;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
+
 /// JSDownloader downloads a JS file while avoiding duplicate downloads.
 /// It caches the JS file content (as a String) in an in‑memory cache (NSCache) and persists it via a repository.
 /// The public API accepts a URL string. The synchronous API returns cached content (if available),
@@ -2659,6 +2943,16 @@ SWIFT_CLASS("_TtC9InMobiSDK13LoggingConfig")
 @property (nonatomic, strong) SdkLogInfo * _Nonnull getToken;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
+
+
+/// Remote config for on-device machine learning, fetched as the <code>intelligence</code> config type (<code>ConfigType.intelligence</code>).
+SWIFT_CLASS("_TtC9InMobiSDK21MachineLearningConfig")
+@interface MachineLearningConfig : IMConfigBase
+- (NSString * _Nonnull)getType SWIFT_WARN_UNUSED_RESULT;
+- (NSDictionary<NSString *, id> * _Nullable)toDictionary SWIFT_WARN_UNUSED_RESULT;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
 
 @class MediationFlowTypeConfig;
 
@@ -2802,6 +3096,7 @@ SWIFT_CLASS("_TtC9InMobiSDK10OmidConfig")
 @property (nonatomic, copy) NSString * _Nonnull partnerKey;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
+
 
 @class NSUUID;
 

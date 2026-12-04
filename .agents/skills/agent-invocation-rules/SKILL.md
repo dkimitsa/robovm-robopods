@@ -41,6 +41,8 @@ Use this skill whenever an agent invokes terminal commands, reads repository fil
 - Keep shell snippets minimal and deterministic.
 
 ## Network Downloads
+- Copy URLs, domains, and repository slugs **verbatim** from spec files or tool outputs; check for transcription typos (especially similar segments like `-ios-` vs `-ads-`).
+- If an HTTP request returns `404` / `Not Found`, verify character-for-character that the executed URL matches the spec's URL before treating it as an upstream failure.
 - use `./.robopods-wip/tmp` as a temporary staging folder for any temporal purposes (downloads, unzips, etc.). Don't forget to clean it up after use.
 - When using `curl` for downloads or redirects, always enable follow-redirect behavior (`-L` or `--location`).
 - Download the zip into a temporary/empty staging folder (NOT directly into downloadLocation).

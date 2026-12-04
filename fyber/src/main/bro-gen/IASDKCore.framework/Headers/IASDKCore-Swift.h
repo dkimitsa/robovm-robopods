@@ -335,6 +335,10 @@ SWIFT_CLASS("_TtC9IASDKCore16IANativeAdAssets")
 @property (nonatomic, readonly, strong) NSNumber * _Nullable rating;
 @property (nonatomic, readonly, strong) NSNumber * _Nullable mediaAspectRatio;
 - (void)registerViewForInteraction:(UIView * _Nullable)rootView mediaView:(UIView * _Nullable)mediaView iconView:(UIView * _Nullable)iconView clickableViews:(NSArray<UIView *> * _Nullable)clickableViews;
+/// Undoes <code>registerViewForInteraction</code>: call it when the registered views stop showing this ad (a reused cell
+/// shows other content, or the AdMob adapter’s <code>didUntrackView:</code>). The ad stops clicking on taps on those views,
+/// and its privacy icon and impression measuring go back to its own media view. Registering again works as before.
+- (void)unregisterViews;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
@@ -488,6 +492,15 @@ SWIFT_PROTOCOL("_TtP9IASDKCore18IANativeAdDelegate_")
 - (void)iaNativeAdSpot:(IANativeAdSpot * _Nullable)adSpot didFailToLoadImageFromUrl:(NSURL * _Nonnull)didFailToLoadImageFromUrl with:(NSError * _Nonnull)error;
 @end
 
+/// The corner that holds the native ad’s privacy (“i”) icon: of the ad’s media view, or, when the media view
+/// isn’t in the publisher’s layout, of the registered icon view or root view.
+typedef SWIFT_ENUM(NSInteger, IANativeAdPrivacyIconPosition, open) {
+  IANativeAdPrivacyIconPositionBottomLeft = 0,
+  IANativeAdPrivacyIconPositionBottomRight = 1,
+  IANativeAdPrivacyIconPositionTopLeft = 2,
+  IANativeAdPrivacyIconPositionTopRight = 3,
+};
+
 @class IAAdRequest;
 @protocol IANativeAdSpotBuilder;
 @class NSData;
@@ -495,6 +508,7 @@ SWIFT_CLASS("_TtC9IASDKCore14IANativeAdSpot")
 @interface IANativeAdSpot : NSObject
 @property (nonatomic, readonly, strong) IAAdRequest * _Nullable adRequest;
 @property (nonatomic, readonly, copy) NSDictionary<NSString *, id> * _Nullable userInfo;
+@property (nonatomic, readonly) enum IANativeAdPrivacyIconPosition privacyIconPosition;
 @property (nonatomic, weak) id <IANativeAdDelegate> _Nullable delegate;
 @property (nonatomic, readonly, copy) NSString * _Nullable spotId;
 @property (nonatomic) BOOL muteVideo;
@@ -536,6 +550,8 @@ SWIFT_PROTOCOL("_TtP9IASDKCore21IANativeAdSpotBuilder_")
 @property (nonatomic, strong) IAAdRequest * _Nullable adRequest;
 @property (nonatomic, copy) NSDictionary<NSString *, id> * _Nullable userInfo;
 @property (nonatomic, strong) id <IANativeAdDelegate> _Nullable delegate;
+/// Where the privacy icon goes. Defaults to <code>.bottomLeft</code>.
+@property (nonatomic) enum IANativeAdPrivacyIconPosition privacyIconPosition;
 @end
 
 /// /

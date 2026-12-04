@@ -76,6 +76,8 @@ import org.robovm.apple.uikit.*;
     public native void logout();
     @Method(selector = "sharedInstance")
     public static native OneSignalUserManagerImpl sharedInstance();
+    @Method(selector = "startNewSession")
+    public native void startNewSession();
     @Method(selector = "setNotificationTypes:")
     public native void setNotificationTypes(int notificationTypes);
     @Method(selector = "setPushToken:")
@@ -84,8 +86,6 @@ import org.robovm.apple.uikit.*;
     public native void onFocus();
     @Method(selector = "onUnfocus")
     public native void onUnfocus();
-    @Method(selector = "startNewSession")
-    public native void startNewSession();
     @Method(selector = "sendSessionTime:")
     public native void sendSessionTime(NSNumber sessionTime);
     @Method(selector = "runBackgroundTasks")
