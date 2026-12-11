@@ -76,6 +76,8 @@ import org.robovm.apple.uikit.*;
     public static native boolean getColdStartFromTapOnNotification();
     @Method(selector = "clearStatics")
     public static native void clearStatics();
+    @Method(selector = "openBringsAppForward:actionID:")
+    public static native boolean openBringsAppForward(OSNotification notification, String actionID);
     @Method(selector = "providesAppNotificationSettings")
     public static native boolean providesAppNotificationSettings();
     @Method(selector = "setProvidesNotificationSettingsView:")

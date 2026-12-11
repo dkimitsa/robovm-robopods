@@ -7,8 +7,8 @@
     </parent>
 
     <artifactId>robopods-fyber-core-ios</artifactId>
-    <version>8.5.2.0</version>
-    <name>RoboPods Fyber Core iOS v8.5.2</name>
+    <version>8.5.3.0</version>
+    <name>RoboPods Fyber Core iOS v8.5.3</name>
     <packaging>jar</packaging>
 
     <licenses>

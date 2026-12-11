@@ -1,4 +1,8 @@
 name: inmobi
 moduleFolder: inmobi
-artifactSource: download iOS sdk (for manual integration) from https://www.inmobi.com/sdk, unpack to InMobi-iOS-SDK
+artifactSource:
+  - to get last version tag use https://github.com/InMobi/InMobiSDK-Swift-Package/releases/latest
+  - check `Package.swift` from corresponding version tag to get `.binaryTarget` url for the zip file
+  - unpack the zip so that `InMobiSDK.xcframework/` is placed inside `./.robopods-wip/InMobi-iOS-SDK/`
+  - result check - the folder `./.robopods-wip/InMobi-iOS-SDK/InMobiSDK.xcframework/` must exist
 downloadLocation: ./.robopods-wip/InMobi-iOS-SDK/

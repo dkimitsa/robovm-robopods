@@ -4,6 +4,7 @@ include: [foundation, uikit, corelocation, coreanimation, dispatch, coregraphics
 clang_args: ['-x', 'objective-c']
 headers: 
     - IASDKCore.h
+    - IASDKCore-Swift.h
 
 private_typedefs:
     'IAVASTModel *': NSObject
@@ -20,6 +21,8 @@ enums:
     IALGPDConsentType: {}
     DTXLogLevel: {}
     IACoppaAppliesType: {}
+    IANativeAdPrivacyIconPosition: {}
+    ViewTag: {}
 
 typed_enums:
 
@@ -80,6 +83,16 @@ classes:
     FMPLogger: {}
     DTXLogger: {}
     DTXNativeImageContentController: {}
+    IANativeAdAssets:
+        methods:
+            '-registerViewForInteraction:mediaView:iconView:clickableViews:':
+                name: registerViewForInteraction
+    IANativeAdSpot:
+        methods:
+            '-loadAdWithMarkup:withCompletion:':
+                name: loadAd
+            '-loadAdWithMarkup:withWatermarkData:withCompletion:':
+                name: loadAd
 protocols:
     IAAdRequestBuilder: {}
     IAAdSpotBuilder: {}
@@ -134,6 +147,21 @@ protocols:
                 name: loadedImage
             '-nativeImage:failedToLoadImageFromURL:error:':
                 name: failedToLoadImage
+    IANativeAdDelegate:
+        methods:
+            '-iaNativeAdDidReceiveClick:origin:':
+                name: iaNativeAdDidReceiveClick
+            '-iaNativeAd:videoInterruptedWithError:':
+                name: videoInterrupted
+            '-iaNativeAd:videoDurationUpdated:':
+                name: videoDurationUpdated
+            '-iaNativeAd:videoProgressUpdatedWithCurrentTime:totalTime:':
+                name: videoProgressUpdated
+            '-iaNativeAd:didLoadImageFromUrl:':
+                name: didLoadImageFromUrl
+            '-iaNativeAdSpot:didFailToLoadImageFromUrl:with:':
+                name: didFailToLoadImageFromUrl
+    IANativeAdSpotBuilder: {}
 functions:
     IALGPDConsentTypeToString:
         class: IALGPDConsentType
@@ -162,6 +190,8 @@ constants:
         class: IADebugger
         static_class: Notifications
         name: '#{g[0]}'
+    SWIFT_.*:
+        exclude: true
 
     # Make sure we don't miss any constants if new ones are introduced in a later version
     (.*):

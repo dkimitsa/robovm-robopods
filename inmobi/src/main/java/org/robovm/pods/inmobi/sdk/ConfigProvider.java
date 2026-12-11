@@ -65,5 +65,7 @@ import org.robovm.apple.coreanimation.*;
     public static native SignalConfig signalConfig();
     @Method(selector = "crashConfig")
     public static native CrashConfig crashConfig();
+    @Method(selector = "machineLearningConfig")
+    public static native MachineLearningConfig machineLearningConfig();
     /*</methods>*/
 }

@@ -35,8 +35,8 @@
 
     <!-- list of modules to build  -->
     <modules>
-        <module>adjustsdk</module>
-        <module>branchmetrics</module>
+        <module>applovinsdk</module>
+        <module>appsflyer</module>
         <module>firebase/ios-analytics</module>
         <module>firebase/ios-appcheck</module>
         <module>firebase/ios-auth</module>
@@ -50,11 +50,11 @@
         <module>firebase/ios-remoteconfig</module>
         <module>firebase/ios-storage</module>
         <module>fyber</module>
-        <module>google-mobile-ads/ios-google-mobile-ads</module>
-        <module>helpshift</module>
-        <module>ironsource</module>
-        <module>tenjin</module>
-        <module>unityads</module>
+        <module>google-mobile-ads/ios-google-mobile-ads-adapters/ios-applovin</module>
+        <module>google-mobile-ads/ios-google-mobile-ads-adapters/ios-inmobi</module>
+        <module>inmobi</module>
+        <module>onesignal</module>
+        <module>singular</module>
     </modules>
 
 </project>

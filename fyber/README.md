@@ -6,6 +6,7 @@ https://github.com/inner-active/InneractiveAdSDK-iOS
 ## Versions
 | RoboPods Version | Fyber Marketplace Version |
 |------------------|---------------------------|
+| 8.5.3.0          | 8.5.3                     |
 | 8.5.2.0          | 8.5.2                     |
 | 8.5.1.0          | 8.5.1                     |
 | 8.5.0.0          | 8.5.0                     |

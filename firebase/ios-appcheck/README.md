@@ -4,6 +4,7 @@ App Check helps protect your backend resources from abuse, such as billing fraud
 ### Available RoboPods
 | RoboPods Version | FirebaseAppCheck |
 |------------------|------------------|
+| 13.3.0.0         | 13.3.0           |
 | 13.2.0.0         | 13.2.0           |
 | 13.1.1.0         | 13.1.1           |
 | 13.1.0.0         | 13.1.0           |

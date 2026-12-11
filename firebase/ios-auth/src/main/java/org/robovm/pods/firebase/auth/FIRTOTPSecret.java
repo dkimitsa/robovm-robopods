@@ -48,7 +48,14 @@ import org.robovm.apple.uikit.*;
     protected FIRTOTPSecret(SkipInit skipInit) { super(skipInit); }
     /*</constructors>*/
     /*<properties>*/
-    
+    @Property(selector = "hashingAlgorithm")
+    public native String getHashingAlgorithm();
+    @Property(selector = "codeLength")
+    public native @MachineSizedSInt long getCodeLength();
+    @Property(selector = "codeIntervalSeconds")
+    public native @MachineSizedSInt long getCodeIntervalSeconds();
+    @Property(selector = "enrollmentCompletionDeadline")
+    public native NSDate getEnrollmentCompletionDeadline();
     /*</properties>*/
     /*<members>*//*</members>*/
     /*<methods>*/

@@ -55,6 +55,10 @@ import org.robovm.apple.coreanimation.*;
     public native @MachineSizedSInt long getDbWALFrameSize();
     @Property(selector = "setDbWALFrameSize:")
     public native void setDbWALFrameSize(@MachineSizedSInt long v);
+    @Property(selector = "closeConOnTerminate")
+    public native boolean isCloseConOnTerminate();
+    @Property(selector = "setCloseConOnTerminate:")
+    public native void setCloseConOnTerminate(boolean v);
     /*</properties>*/
     /*<members>*//*</members>*/
     /*<methods>*/

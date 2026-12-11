@@ -20,7 +20,7 @@ You download, unpack, and stage iOS framework artifacts based on spec definition
   - `UP_TO_DATE` — only in `--check-for-update` mode, when local version already matches upstream.
   - `STAGED` — artifact already staged locally at the correct version; nothing was downloaded.
   - `DOWNLOADED` — artifact downloaded and staged successfully.
-- On any failure: report the raw error and stop. Do not recover or guess.
+- On any failure: report the raw error and stop. Do not recover or guess (except verifying and correcting your own URL transcription typo if a `404` fails the verbatim check below).
 
 ## Hard Rules
 - Follow `.agents/skills/agent-invocation-rules/SKILL.md` for repository pathing, fail-fast behavior, terminal safety, curl redirects, and bounded command scope. `direct_read` below is defined in that skill (read with `view_file` at the exact path; no discovery search; fail fast).
@@ -28,7 +28,8 @@ You download, unpack, and stage iOS framework artifacts based on spec definition
 ## Phase 1: Resolve upstream version
 1. `direct_read` `.agents/specs/frameworks/<framework_name>.yaml`.
 2. Locate the `artifactSource` field.
-3. Reasoning is permitted here: translate the natural-language instructions in `artifactSource` into terminal commands (`curl`/`grep` via `run_command`, or `read_url_content` / `search_web` for page content) to determine the latest upstream `X.Y.Z` version.
+3. Reasoning is permitted here: translate the natural-language instructions in `artifactSource` into terminal commands (`curl`/`grep` via `run_command`, or `read_url_content` / `search_web` for page content) to determine the latest upstream `X.Y.Z` version. Copy every URL, domain, and repository slug **verbatim** from `artifactSource` — never retype from memory or assimilate tokens from `<framework_name>`.
+   - **URL 404 Guard:** If any HTTP request returns `404` / `Not Found`, immediately compare the exact URL passed to `run_command` character-for-character against `artifactSource` in the spec. If you introduced a transcription typo, re-run with the exact verbatim URL from `artifactSource`. Only if the exact verbatim URL also fails, report the raw error and stop.
 4. Ignore all non-stable releases (any version containing pre-release markers such as `alpha`, `beta`, `rc`, `pre`, `preview`, `snapshot`, `dev`, `-m`, or similar). Consider only stable releases and pick the latest stable `X.Y.Z`.
 5. The most recently published/tagged release is NOT always the highest version — some vendors maintain multiple release lines in parallel (e.g. publishing a `2.1.x` patch after `3.0.0` already exists). Do NOT assume the top-most or newest-dated entry is correct. Enumerate ALL stable versions available from the source (all tags/releases/listing entries, not just the first/latest one shown), then compare them using semantic version ordering (`major.minor.patch`, numeric comparison per component) and select the highest one.
 6. Keep ONLY the resolved version number as `<upstream_version>`.
@@ -51,7 +52,7 @@ If `--check-for-update` was NOT passed, skip to Phase 3.
    - Otherwise, nothing to do — report `STAGED` and stop.
 
 ## Phase 4: Download & stage
-1. Translate the remaining download and extraction instructions in `artifactSource` into exact shell commands.
+1. Translate the remaining download and extraction instructions in `artifactSource` into exact shell commands, copying every URL verbatim from `artifactSource` (apply the same URL 404 Guard as in Phase 1 before aborting on a `404`).
 2. Execute directory creation, download, and unzip step by step with `run_command`.
 3. Verify the resulting `.xcframework` or `.framework` exists at the exact `downloadLocation` path. If not, report the error and stop.
 4. If the staged bundle contains a `.framework/Info.plist`, verify its `CFBundleShortVersionString` does NOT contain pre-release markers (`alpha`, `beta`, `rc`, `pre`, `preview`, `snapshot`, `dev`, `-m`, etc.). If it does, remove `<downloadLocation>`, report the raw error (pre-release binary detected), and stop.

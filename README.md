@@ -47,26 +47,26 @@ Latest bindings:
 | [AdaptySDK](adapty/)                    | 1.17.7  |
 | [AdjustSdk](adjustsdk/)                 | 5.8.2   |
 | [AppCenter](appcenter/)                 | 5.10.0  |
-| [AppLovinSDK](applovinsdk/)             | 13.7.0  |
-| [AppsFlyer](appsflyer/)                 | 7.0.4   |
+| [AppLovinSDK](applovinsdk/)             | 13.7.1  |
+| [AppsFlyer](appsflyer/)                 | 7.1.0   |
 | [Azure](azure/)                         | 3.1.4   |
 | [BranchMetrics](branchmetrics/)         | 3.15.0  |
 | [Charts](charts/)                       | 5.1.0   |
 | [CleverAds](cleverads/)                 | 4.8.3   |
 | [Facebook](facebook/)                   | 19.0.1  |
 | [Facebook Audience](facebook-audience/) | 6.22.1  |
-| [Firebase](firebase/)                   | 13.2.0  |
-| [Fyber](fyber/)                         | 8.5.2   |
+| [Firebase](firebase/)                   | 13.3.0  |
+| [Fyber](fyber/)                         | 8.5.3   |
 | [Google Mobile Ads](google-mobile-ads/) | 13.13.0 |
 | [HelpShiftX](helpshift/)                | 10.6.0  |
-| [InMobi](inmobi/)                       | 11.5.0  |
+| [InMobi](inmobi/)                       | 11.6.0  |
 | [IronSource](ironsource/)               | 9.8.0   |
 | [Lottie](lottie/)                       | 4.6.1   |
-| [OneSignal](onesignal/)                 | 5.8.1   |
+| [OneSignal](onesignal/)                 | 5.9.0   |
 | [Pollfish](pollfish/)                   | 6.5.0   |
 | [RevenueCat](revenuecat/)               | 5.83.0  |
 | [SAMKeychain](samkeychain/)             | 1.5.3   |
-| [Singular](singular/)                   | 12.16.0 |
+| [Singular](singular/)                   | 12.17.0 |
 | [Tenjin](tenjin/)                       | 1.21.0  |
 | [UnityAds](unityads/)                   | 4.22.0  |
 | [YouTubePlayer](youtube/)               | 1.0.4   |

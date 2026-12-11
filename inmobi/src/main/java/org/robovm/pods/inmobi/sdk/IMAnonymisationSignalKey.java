@@ -68,7 +68,8 @@ public enum /*<name>*/IMAnonymisationSignalKey/*</name>*/ implements ValuedEnum 
     UnifiedIdEmail(25L),
     UnifiedIdAge(26L),
     ClientIp6(27L),
-    UbiquityTokenHash(28L);
+    UbiquityTokenHash(28L),
+    ClassifierContext(29L);
     /*</values>*/
 
     /*<bind>*/
